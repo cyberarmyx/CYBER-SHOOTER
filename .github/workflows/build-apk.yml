@@ -25,28 +25,27 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Locate Android SDK
+      - name: Configure Android SDK
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          ls -la "$ANDROID_HOME"
-          which sdkmanager
-          sdkmanager --version
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          test -d "$ANDROID_HOME/platforms"
+          test -d "$ANDROID_HOME/build-tools"
+          ls "$ANDROID_HOME/platforms"
+          ls "$ANDROID_HOME/build-tools"
 
-      - name: Install Android SDK packages
+      - name: Accept SDK licenses
         run: |
-          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
-          sdkmanager --sdk_root="$ANDROID_HOME" \
-            "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
+          find "$ANDROID_HOME/licenses" -type f -maxdepth 1 -print
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Verify Android project
+      - name: Verify project structure
         run: |
+          pwd
           ls -la
           test -f settings.gradle
           test -f build.gradle
@@ -60,5 +59,3 @@ jobs:
           name: CYBER-SHOOTER-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-
-
